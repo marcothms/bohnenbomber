@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/coffee.svg">
 <title>Bohnen-Bomber</title>
 
@@ -339,6 +339,69 @@ button:active {
     pointer-events: none;
 }
 
+/* small snow on/off switch in the corner */
+button.snow-toggle {
+    position: fixed;
+    top: max(12px, calc(env(safe-area-inset-top) + 8px));
+    right: max(12px, calc(env(safe-area-inset-right) + 8px));
+    z-index: 11;
+
+    width: 44px;            /* comfortable touch target */
+    height: 44px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+
+    opacity: .55;
+    transition: opacity .2s ease, background .2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button.snow-toggle:hover,
+button.snow-toggle:focus-visible {
+    transform: none;
+    box-shadow: none;
+    opacity: .9;
+    background: rgba(255, 255, 255, .14);
+}
+
+button.snow-toggle:focus-visible {
+    outline: 2px solid #ffd28a;
+    outline-offset: 2px;
+}
+
+/* off: dimmed and crossed out */
+button.snow-toggle[aria-pressed="false"] {
+    opacity: .3;
+}
+
+button.snow-toggle[aria-pressed="false"]::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: rotate(-45deg);
+}
+
+button.snow-toggle[hidden] {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .steam path {
         animation: none;
@@ -567,9 +630,10 @@ button:disabled {
 </div>
 
 <canvas id="snow" aria-hidden="true"></canvas>
+<button id="snowToggle" class="snow-toggle" type="button" aria-pressed="true" aria-label="Snow" title="Snow on/off" hidden>❄</button>
 
 <script>
-// let it snow (true / false)
+// let it snow (true / false). false removes the snow and its on/off button entirely.
 const SNOW_ENABLED = true;
 
 
@@ -653,6 +717,7 @@ async function pickCoffee(instant = false) {
 
     if (instant || reduceMotion.matches || !el.animate) {
         showWithFade(el, coffee);
+        snow.start();
         return;
     }
     if (pouring) return;
@@ -697,7 +762,8 @@ async function pickCoffee(instant = false) {
         { transform: tipped }
     ], opts(1100)).finished;
 
-    // 2. coffee leaves the mug and floods over the word
+    // 2. coffee leaves the mug and floods over the word (and the snow begins)
+    snow.start();
     out.style.transformOrigin = "top";
     out.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
         opts(180, 0, "ease-in"));
@@ -729,7 +795,6 @@ async function pickCoffee(instant = false) {
         { transform: lifted, offset: .8 },
         { transform: rest }
     ], opts(1100, 150)).finished;
-    snow.start();   // first run: the snow begins once the mug is back on the saucer
 
     // 6. the pot comes in and refills the mug
     await pot.animate([
@@ -764,7 +829,24 @@ async function pickCoffee(instant = false) {
 
 const snow = (() => {
     const off = { melt() {}, start() {} };
-    if (!SNOW_ENABLED || reduceMotion.matches) return off;
+    if (!SNOW_ENABLED) return off;
+
+    // visitor's choice (remembered); default on, off for reduced motion
+    const toggle = document.getElementById("snowToggle");
+    let saved = null;
+    try { saved = localStorage.getItem("snow"); } catch {}
+    let on = saved ? saved === "on" : !reduceMotion.matches;
+    let started = false;    // set once the first pour begins
+
+    function setOn(v) {
+        on = v;
+        toggle.setAttribute("aria-pressed", String(on));
+        try { localStorage.setItem("snow", on ? "on" : "off"); } catch {}
+        if (on) wake();
+    }
+    toggle.hidden = false;
+    toggle.setAttribute("aria-pressed", String(on));
+    toggle.addEventListener("click", () => setOn(!on));
 
     const canvas = document.getElementById("snow");
     const ctx = canvas.getContext("2d");
@@ -789,12 +871,13 @@ const snow = (() => {
         x: rand(0, W),
         y: top ? rand(-20, -4) : rand(0, H),
         r: rand(1, 3.2),
-        vy: rand(.35, 1.1),
+        vy: rand(.8, 1.9),
         phase: rand(0, Math.PI * 2),
         sway: rand(.2, .8),
     });
-    // nothing falls until start(); then the first flakes come in from above the screen
+    // nothing falls until start(); then flakes are fed in from the top over ~1.5 s
     let flakes = [];
+    let feed = 0;
 
     /* ----- contours -----
        A surface is one line of text (or the button) with, per 1px column,
@@ -994,14 +1077,40 @@ const snow = (() => {
         }
     }
 
-    let last = performance.now();
+    const hasSnow = () => targets.some(t => t.surfaces.some(s => s.h.some(v => v > .25)));
+
+    let last = performance.now(), running = false;
+    function wake() {
+        if (running) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+    }
+
     function frame(now) {
         const dt = Math.min(3, (now - last) / 16.7);
         last = now;
 
+        // switched off and everything has melted / fallen: stop the loop (saves battery)
+        if (!on && !flakes.length && !hasSnow()) {
+            ctx.clearRect(0, 0, W, H);
+            running = false;
+            return;
+        }
+
+        // feed new flakes in from the top
+        if (on && started && flakes.length < FLAKES) {
+            feed += FLAKES * dt / 90;
+            for (; feed >= 1 && flakes.length < FLAKES; feed--) flakes.push(newFlake(true));
+        }
+
         sync();
         const zones = hotZones();
         meltNear(zones);
+        if (!on) {
+            // switched off: what's lying around melts away
+            for (const t of targets) for (const s of t.surfaces) for (let i = 0; i < s.h.length; i++) s.h[i] *= .95;
+        }
 
         ctx.clearRect(0, 0, W, H);
 
@@ -1044,7 +1153,8 @@ const snow = (() => {
             }
 
             if (gone) {
-                flakes[k] = newFlake(true);
+                if (on) flakes[k] = newFlake(true);
+                else { flakes.splice(k, 1); k--; }   // switched off: no new flakes
                 continue;
             }
             ctx.moveTo(f.x + f.r, f.y);
@@ -1054,12 +1164,11 @@ const snow = (() => {
 
         requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
 
     return {
         start() {
-            if (flakes.length) return;
-            flakes = Array.from({ length: FLAKES }, () => ({ ...newFlake(), y: rand(-H, -4) }));
+            started = true;
+            if (on) wake();
         },
         // clear the snow sitting on an element's text
         melt(el) {
