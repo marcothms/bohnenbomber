@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/coffee.svg">
 <title>Bohnen-Bomber</title>
 
@@ -199,6 +199,281 @@ button:active {
     }
 }
 
+/* ---------- Coffee pour ---------- */
+
+/* the cup on its saucer, where the icon used to be */
+.cupspot {
+    position: relative;
+    z-index: 4;
+    height: 108px;
+    margin-bottom: 16px;
+    pointer-events: none;
+}
+
+/* coordinate system: origin = horizontal centre, top of .cupspot */
+.scene {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+.scene > * {
+    position: absolute;
+    overflow: visible;
+}
+
+.saucer {
+    left: -78px;
+    top: 82px;
+    width: 156px;
+    height: 24px;
+    z-index: 1;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+}
+
+/* cup, pivots around the cup's left lip */
+.carrier {
+    left: -49.3px;
+    top: 0;
+    width: 119px;
+    height: 102px;
+    z-index: 3;
+    transform-origin: 10.2px 20.4px;
+}
+
+.carrier svg {
+    position: absolute;
+    overflow: visible;
+}
+
+.mug {
+    left: 0;
+    top: 0;
+    width: 119px;
+    height: 102px;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .3));
+}
+
+.pot {
+    left: -93.3px;
+    top: -48.3px;
+    width: 100px;
+    height: 100px;
+    transform-origin: 93.3px 23.3px;   /* spout tip */
+    z-index: 4;
+    opacity: 0;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35));
+}
+
+.stream {
+    position: absolute;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #4a2914, #7a4a26 45%, #4a2914);
+    transform: scaleY(0);
+    transform-origin: top;
+    pointer-events: none;
+}
+
+/* mug -> word; placed by JS */
+.stream.out {
+    width: 7px;
+    z-index: 3;
+}
+
+/* pot -> mug */
+.stream.in {
+    left: -3px;
+    top: -25px;
+    width: 6px;
+    height: 112px;
+    z-index: 2;
+}
+
+.word {
+    position: relative;
+}
+
+/* steam above the mug */
+.steam {
+    left: 8px;
+    top: -50px;
+    width: 80px;
+    height: 60px;
+    filter: blur(2px);
+    transition: opacity .4s ease;
+}
+
+.carrier.cold .steam {
+    opacity: 0;
+}
+
+.steam path {
+    fill: none;
+    stroke: rgba(255, 255, 255, .5);
+    stroke-width: 5;
+    stroke-linecap: round;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: steam 3.2s ease-in-out infinite;
+}
+
+.steam path:nth-child(2) { animation-delay: -1.1s; }
+.steam path:nth-child(3) { animation-delay: -2.2s; }
+
+@keyframes steam {
+    0%   { opacity: 0;   transform: translate(0, 14px) scaleY(.7); }
+    35%  { opacity: .8; }
+    100% { opacity: 0;   transform: translate(5px, -18px) scaleY(1.15); }
+}
+
+/* falling and piling snow */
+#snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* small snow on/off switch in the corner */
+button.snow-toggle {
+    position: fixed;
+    top: max(12px, calc(env(safe-area-inset-top) + 8px));
+    right: max(12px, calc(env(safe-area-inset-right) + 8px));
+    z-index: 11;
+
+    width: 44px;            /* comfortable touch target */
+    height: 44px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+
+    opacity: .55;
+    transition: opacity .2s ease, background .2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button.snow-toggle:hover,
+button.snow-toggle:focus-visible {
+    transform: none;
+    box-shadow: none;
+    opacity: .9;
+    background: rgba(255, 255, 255, .14);
+}
+
+button.snow-toggle:focus-visible {
+    outline: 2px solid #ffd28a;
+    outline-offset: 2px;
+}
+
+/* off: dimmed and crossed out */
+button.snow-toggle[aria-pressed="false"] {
+    opacity: .3;
+}
+
+button.snow-toggle[aria-pressed="false"]::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: rotate(-45deg);
+}
+
+button.snow-toggle[hidden] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .steam path {
+        animation: none;
+        opacity: .5;
+    }
+}
+
+.word #coffee {
+    position: relative;
+    z-index: 1;
+}
+
+.spill {
+    position: absolute;
+    inset: -6px -14px;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: 18px;
+    pointer-events: none;
+}
+
+.liquid {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-115%);
+    background:
+        radial-gradient(ellipse at 30% 20%, rgba(255, 220, 170, .18), transparent 45%),
+        linear-gradient(180deg, #6d4122 0%, #4a2914 60%, #3a1f0e 100%);
+    box-shadow: inset 0 -6px 14px rgba(0, 0, 0, .35);
+}
+
+/* drips hanging off the leading edge */
+.liquid::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 34px;
+    background:
+        radial-gradient(circle at 50% 0, #3a1f0e 9px, transparent 10px) 0 -2px / 46px 22px repeat-x,
+        radial-gradient(ellipse 6px 16px at 50% 0, #3a1f0e 98%, transparent) 17px 0 / 73px 34px repeat-x,
+        radial-gradient(ellipse 5px 11px at 50% 0, #3a1f0e 98%, transparent) 41px 0 / 59px 34px repeat-x;
+}
+
+/* pick button while the coffee is being poured */
+#pick:disabled,
+#pick:disabled:hover {
+    cursor: not-allowed;
+    background: rgba(216, 160, 79, .35);
+    color: rgba(255, 255, 255, .75);
+    box-shadow: inset 0 0 0 1px rgba(255, 210, 138, .35);
+    transform: none;
+}
+
+#pick:disabled::after {
+    content: "";
+    display: inline-block;
+    width: .9em;
+    height: .9em;
+    margin-left: .6em;
+    vertical-align: -.12em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
 /* ---------- Tablets ---------- */
 
 @media (max-width: 768px) {
@@ -301,7 +576,62 @@ button:active {
 
 <div class="card">
 
-    <div class="icon">☕</div>
+    <div class="cupspot" aria-hidden="true">
+        <div class="scene">
+            <svg class="saucer" viewBox="0 0 156 24">
+                <ellipse cx="78" cy="12" rx="76" ry="10" fill="#f3e9dc"/>
+                <ellipse cx="78" cy="9" rx="50" ry="5" fill="#ddd0bf"/>
+            </svg>
+
+            <div class="stream in"></div>
+
+            <div class="carrier">
+                <!-- steam (hidden while the mug is busy) -->
+                <svg class="steam" viewBox="0 0 80 60">
+                    <path d="M24 56 C14 46 34 38 24 28 S 30 12 24 4"/>
+                    <path d="M42 56 C32 46 52 38 42 28 S 48 12 42 4"/>
+                    <path d="M60 56 C50 46 70 38 60 28 S 66 12 60 4"/>
+                </svg>
+                <!-- glass mug -->
+                <svg class="mug" viewBox="0 0 140 120">
+                    <defs>
+                        <clipPath id="mugInside">
+                            <path d="M12 24 H104 L97 96 Q95 108 83 108 H33 Q21 108 19 96 Z"/>
+                        </clipPath>
+                        <linearGradient id="brew" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#6d4122"/>
+                            <stop offset="1" stop-color="#2e180b"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M102 40 C138 34 140 94 97 86" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="8" stroke-linecap="round"/>
+                    <g clip-path="url(#mugInside)">
+                        <g id="level">
+                            <rect x="0" y="34" width="120" height="90" fill="url(#brew)"/>
+                            <ellipse cx="58" cy="34" rx="50" ry="4" fill="#c08a54"/>
+                        </g>
+                    </g>
+                    <path d="M12 24 H104 L97 96 Q95 108 83 108 H33 Q21 108 19 96 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.8)" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M24 34 L30 92" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/>
+                    <ellipse cx="58" cy="24" rx="46" ry="4" fill="none" stroke="#fff" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <!-- coffee pot for the refill -->
+            <svg class="pot" viewBox="0 0 120 120">
+                <defs>
+                    <clipPath id="potInside">
+                        <path d="M42 26 H98 L104 52 C112 70 110 106 88 112 H52 C30 106 28 70 36 52 Z"/>
+                    </clipPath>
+                </defs>
+                <path d="M40 34 C12 36 10 88 40 92" fill="none" stroke="#222" stroke-width="8" stroke-linecap="round"/>
+                <rect x="0" y="58" width="120" height="62" fill="url(#brew)" clip-path="url(#potInside)"/>
+                <path d="M42 26 H98 L104 52 C112 70 110 106 88 112 H52 C30 106 28 70 36 52 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.8)" stroke-width="2.5"/>
+                <path d="M98 16 L114 27 L98 30 Z" fill="#222"/>
+                <rect x="38" y="14" width="64" height="13" rx="3" fill="#222"/>
+                <rect x="62" y="6" width="16" height="9" rx="3" fill="#333"/>
+            </svg>
+        </div>
+    </div>
 
     <h1>Today's Brew</h1>
 
@@ -309,14 +639,25 @@ button:active {
         The coffee fate has spoken...
     </div>
 
-    <div id="coffee">Bohnen-Bomber</div>
+    <div class="stream out"></div>
 
-    <button onclick="pickCoffee()">
+    <div class="word">
+        <div id="coffee">?</div>
+        <div class="spill"><div class="liquid"></div></div>
+    </div>
+
+    <button id="pick" onclick="pickCoffee()">
         Pick Another
     </button>
 </div>
 
+<canvas id="snow" aria-hidden="true"></canvas>
+<button id="snowToggle" class="snow-toggle" type="button" aria-pressed="true" aria-label="Snow" title="Snow on/off" hidden>❄</button>
+
 <script>
+// let it snow (true / false). false removes the snow and its on/off button entirely.
+const SNOW_ENABLED = true;
+
 
 let coffees=[
     "Aktivierungs-Aufguss",
@@ -366,19 +707,505 @@ let coffees=[
     "Zitter-Zwerg",
 ];
 
-function pickCoffee() {
-    const coffee = coffees[Math.floor(Math.random() * coffees.length)];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let pouring = false;
 
-    const el = document.getElementById("coffee");
+function randomCoffee(current) {
+    let next;
+    do {
+        next = coffees[Math.floor(Math.random() * coffees.length)];
+    } while (next === current && coffees.length > 1);
+    return next;
+}
 
+function showWithFade(el, text) {
     el.classList.remove("fade");
     void el.offsetWidth; // restart animation
-
-    el.textContent = coffee;
+    el.textContent = text;
     el.classList.add("fade");
 }
 
-pickCoffee();
+const opts = (duration, delay = 0, easing = "ease-in-out") =>
+    ({ duration, delay, easing, fill: "forwards" });
+
+const FULL = "translateY(0px)";
+const EMPTY = "translateY(78px)";
+const TIP = -118;          // pouring angle
+const LIP = [10.2, 20.4];  // pivot inside .carrier (cup's left lip)
+
+async function pickCoffee(instant = false) {
+    const el = document.getElementById("coffee");
+    const coffee = randomCoffee(el.textContent);
+
+    if (instant || reduceMotion.matches || !el.animate) {
+        showWithFade(el, coffee);
+        snow.start();
+        return;
+    }
+    if (pouring) return;
+    pouring = true;
+
+    const $ = q => document.querySelector(q);
+    const btn = $("#pick"), card = $(".card");
+    const carrier = $(".carrier"), level = $("#level");
+    const pot = $(".pot"), out = $(".stream.out"), into = $(".stream.in");
+    const liquid = $(".liquid");
+    const all = [carrier, level, pot, out, into, liquid];
+    all.forEach(n => n.getAnimations().forEach(a => a.cancel()));
+
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    btn.textContent = "Brewing…";
+    el.classList.remove("fade");
+    carrier.classList.add("cold");   // no steam while it's moving / empty
+
+    // where the lip is now, and where it has to go: just above the word
+    const c = carrier.getBoundingClientRect();
+    const w = el.getBoundingClientRect();
+    const k = card.getBoundingClientRect();
+    const lipX = c.left + LIP[0], lipY = c.top + LIP[1];
+    const toX = w.left + w.width / 2, toY = w.top - 46;
+    const dx = toX - lipX, dy = toY - lipY;
+
+    Object.assign(out.style, {
+        left: `${toX - k.left - card.clientLeft - 3.5}px`,
+        top: `${toY - k.top - card.clientTop}px`,
+        height: `${w.top - toY + 24}px`,
+    });
+
+    const rest = "translate(0px, 0px) rotate(0deg)";
+    const lifted = "translate(0px, -18px) rotate(0deg)";
+    const over = `translate(${dx}px, ${dy}px) rotate(0deg)`;
+    const tipped = `translate(${dx}px, ${dy}px) rotate(${TIP}deg)`;
+
+    // 1. the mug lifts off the saucer, floats over the word and tips
+    await carrier.animate([
+        { transform: rest },
+        { transform: lifted, offset: .2 },
+        { transform: over, offset: .65 },
+        { transform: tipped }
+    ], opts(1100)).finished;
+
+    // 2. coffee leaves the mug and floods over the word (and the snow begins)
+    snow.start();
+    out.style.transformOrigin = "top";
+    out.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+        opts(180, 0, "ease-in"));
+    level.animate([{ transform: FULL }, { transform: EMPTY }],
+        opts(800, 0, "ease-in"));
+    await liquid.animate([
+        { transform: "translateY(-115%)" },
+        { transform: "translateY(0)" }
+    ], opts(600, 150, "cubic-bezier(.45,.05,.55,.95)")).finished;
+
+    // 3. swap the word while it's hidden
+    el.textContent = coffee;
+    snow.melt(el);   // hot coffee melts the snow on the word
+
+    // 4. stream stops, coffee drains off the word revealing the new one
+    out.style.transformOrigin = "bottom";
+    out.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }],
+        opts(250, 50, "ease-in"));
+    liquid.animate([
+        { transform: "translateY(0)", opacity: 1 },
+        { transform: "translateY(60%)", opacity: 1, offset: .6 },
+        { transform: "translateY(115%)", opacity: 0 }
+    ], opts(750, 300, "cubic-bezier(.5,0,.75,.4)"));
+
+    // 5. the empty mug floats back onto the saucer
+    await carrier.animate([
+        { transform: tipped },
+        { transform: over, offset: .3 },
+        { transform: lifted, offset: .8 },
+        { transform: rest }
+    ], opts(1100, 150)).finished;
+
+    // 6. the pot comes in and refills the mug
+    await pot.animate([
+        { opacity: 0, transform: "translate(-70px, -20px) rotate(0deg)" },
+        { opacity: 1, transform: "translate(0, 0) rotate(0deg)", offset: .55 },
+        { opacity: 1, transform: "rotate(48deg)" }
+    ], opts(800)).finished;
+
+    into.style.transformOrigin = "top";
+    await into.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+        opts(180, 0, "ease-in")).finished;
+    await level.animate([{ transform: EMPTY }, { transform: FULL }],
+        opts(1000, 0, "ease-out")).finished;
+
+    into.style.transformOrigin = "bottom";
+    into.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }],
+        opts(200, 0, "ease-in"));
+    await pot.animate([
+        { opacity: 1, transform: "rotate(48deg)" },
+        { opacity: 1, transform: "rotate(0deg)", offset: .45 },
+        { opacity: 0, transform: "translate(-70px, -20px) rotate(0deg)" }
+    ], opts(700, 80)).finished;
+
+    all.forEach(n => n.getAnimations().forEach(a => a.cancel()));
+
+    carrier.classList.remove("cold");
+    btn.disabled = false;
+    btn.removeAttribute("aria-busy");
+    btn.textContent = "Pick Another";
+    pouring = false;
+}
+
+/* ---------- Snow ---------- */
+
+const snow = (() => {
+    const off = { melt() {}, start() {} };
+    if (!SNOW_ENABLED) return off;
+
+    // visitor's choice (remembered); default on, off for reduced motion
+    const toggle = document.getElementById("snowToggle");
+    let saved = null;
+    try { saved = localStorage.getItem("snow"); } catch {}
+    let on = saved ? saved === "on" : !reduceMotion.matches;
+    let started = false;    // set once the first pour begins
+
+    function setOn(v) {
+        on = v;
+        toggle.setAttribute("aria-pressed", String(on));
+        try { localStorage.setItem("snow", on ? "on" : "off"); } catch {}
+        if (on) wake();
+    }
+    toggle.hidden = false;
+    toggle.setAttribute("aria-pressed", String(on));
+    toggle.addEventListener("click", () => setOn(!on));
+
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    const MAX_PILE = 9;     // tallest pile in px
+    const SLOPE = 1.1;      // steepest snow slope (px per px)
+    const FLAKES = 350;
+
+    let W = 0, H = 0;
+    function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        W = innerWidth;
+        H = innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const newFlake = (top = false) => ({
+        x: rand(0, W),
+        y: top ? rand(-20, -4) : rand(0, H),
+        r: rand(1, 3.2),
+        vy: rand(.8, 1.9),
+        phase: rand(0, Math.PI * 2),
+        sway: rand(.2, .8),
+    });
+    // nothing falls until start(); then flakes are fed in from the top over ~1.5 s
+    let flakes = [];
+    let feed = 0;
+
+    /* ----- contours -----
+       A surface is one line of text (or the button) with, per 1px column,
+       the y of the topmost ink ("sky", relative to the element, NaN = no ink)
+       and the snow lying on it ("h"). */
+
+    const ink = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+
+    function textSurfaces(el, rect) {
+        const cs = getComputedStyle(el);
+        const upper = cs.textTransform === "uppercase";
+        ink.canvas.width = Math.ceil(rect.width) + 2;
+        ink.canvas.height = Math.ceil(rect.height) + 2;
+        ink.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        ink.textBaseline = "alphabetic";
+
+        // every visible character with its on-screen box, grouped into lines
+        const lines = new Map();
+        const range = document.createRange();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node; (node = walker.nextNode());) {
+            for (let i = 0; i < node.length; i++) {
+                const ch = node.data[i];
+                if (/\s/.test(ch)) continue;
+                range.setStart(node, i);
+                range.setEnd(node, i + 1);
+                const r = range.getBoundingClientRect();
+                if (!r.width) continue;
+                const key = Math.round(r.top);
+                if (!lines.has(key)) lines.set(key, []);
+                lines.get(key).push({ ch: upper ? ch.toUpperCase() : ch, r });
+            }
+        }
+
+        const out = [];
+        for (const chars of lines.values()) {
+            ink.clearRect(0, 0, ink.canvas.width, ink.canvas.height);
+            let top = Infinity, bottom = -Infinity;
+            for (const { ch, r } of chars) {
+                const m = ink.measureText(ch);
+                const asc = m.fontBoundingBoxAscent ?? parseFloat(cs.fontSize) * .9;
+                const desc = m.fontBoundingBoxDescent ?? parseFloat(cs.fontSize) * .25;
+                const baseline = r.top + r.height * asc / (asc + desc);
+                ink.fillText(ch, r.left - rect.left, baseline - rect.top);
+                top = Math.min(top, r.top - rect.top);
+                bottom = Math.max(bottom, r.bottom - rect.top);
+            }
+            const w = ink.canvas.width;
+            const y0 = Math.max(0, Math.floor(top));
+            const y1 = Math.min(ink.canvas.height, Math.ceil(bottom));
+            if (y1 <= y0) continue;
+            const data = ink.getImageData(0, y0, w, y1 - y0).data;
+            const sky = new Float32Array(w).fill(NaN);
+            for (let x = 0; x < w; x++) {
+                for (let y = 0; y < y1 - y0; y++) {
+                    if (data[(y * w + x) * 4 + 3] > 110) {
+                        sky[x] = y0 + y;
+                        break;
+                    }
+                }
+            }
+            out.push(sky);
+        }
+        return out;
+    }
+
+    function buttonSurface(rect) {
+        // pill shape: flat top, round ends; the steep part of the ends holds no snow
+        const w = Math.ceil(rect.width), r = rect.height / 2;
+        const sky = new Float32Array(w).fill(NaN);
+        for (let x = 0; x < w; x++) {
+            const d = x < r ? r - x : x > w - r ? x - (w - r) : 0;
+            const y = r - Math.sqrt(Math.max(0, r * r - d * d));
+            if (y < r * .45) sky[x] = y;
+        }
+        return [sky];
+    }
+
+    // distance (px) to the nearest column without ink: snow thins out towards edges
+    function edgeCaps(sky) {
+        const n = sky.length, cap = new Float32Array(n);
+        let d = 0;
+        for (let i = 0; i < n; i++) cap[i] = d = isNaN(sky[i]) ? 0 : d + 1;
+        d = 0;
+        for (let i = n - 1; i >= 0; i--) {
+            d = isNaN(sky[i]) ? 0 : d + 1;
+            cap[i] = Math.min(MAX_PILE, Math.min(cap[i], d) * .8);
+        }
+        return cap;
+    }
+
+    const targets = [
+        { el: document.querySelector("h1"), make: textSurfaces },
+        { el: document.querySelector(".subtitle"), make: textSurfaces },
+        { el: document.getElementById("coffee"), make: textSurfaces },
+        { el: document.getElementById("pick"), make: (el, r) => buttonSurface(r) },
+    ];
+    for (const t of targets) t.surfaces = [];
+    let fontsReady = 0;
+    document.fonts?.ready.then(() => fontsReady++);
+    document.fonts?.addEventListener?.("loadingdone", () => fontsReady++);
+
+    function sync() {
+        for (const t of targets) {
+            const rect = t.el.getBoundingClientRect();
+            t.x = rect.left;
+            t.y = rect.top;
+            const key = `${t.el.textContent}|${Math.round(rect.width)}|${Math.round(rect.height)}|${fontsReady}`;
+            if (key === t.key) continue;
+            t.key = key;
+            const old = t.surfaces;
+            t.surfaces = t.make(t.el, rect).map((sky, k) => {
+                const h = new Float32Array(sky.length);
+                const prev = old[k];
+                if (prev && prev.h.length === h.length) {
+                    for (let i = 0; i < h.length; i++) if (!isNaN(sky[i])) h[i] = prev.h[i];
+                }
+                return { sky, h, cap: edgeCaps(sky) };
+            });
+        }
+    }
+
+    function land(s, i, amount) {
+        for (let d = -2; d <= 2; d++) {
+            const j = i + d;
+            if (j < 0 || j >= s.h.length || isNaN(s.sky[j])) continue;
+            s.h[j] = Math.min(s.cap[j], s.h[j] + amount * (1 - Math.abs(d) / 3));
+        }
+    }
+
+    // snow slides down the contour until no slope is steeper than SLOPE
+    function relax(s) {
+        const { sky, h, cap } = s;
+        for (let i = 1; i < h.length; i++) {
+            if (isNaN(sky[i]) || isNaN(sky[i - 1])) continue;
+            const a = sky[i - 1] - h[i - 1];    // snow surface (y, smaller = higher)
+            const b = sky[i] - h[i];
+            const diff = b - a;
+            if (Math.abs(diff) <= SLOPE) continue;
+            const [hi, lo] = diff > 0 ? [i - 1, i] : [i, i - 1];
+            const m = Math.min(h[hi], (Math.abs(diff) - SLOPE) / 2);
+            h[hi] -= m;
+            h[lo] = Math.min(cap[lo], h[lo] + m);   // what doesn't fit falls off
+        }
+    }
+
+    /* ----- hot things: the mug, its steam, the pot, the streams, poured coffee ----- */
+
+    function hotZones() {
+        const zones = [];
+        const add = (el, grow = 0, up = 0) => {
+            if (!el || +getComputedStyle(el).opacity === 0) return;
+            const r = el.getBoundingClientRect();
+            if (r.width && r.height) {
+                zones.push({ l: r.left - grow, r: r.right + grow, t: r.top - grow - up, b: r.bottom + grow });
+            }
+        };
+        add(document.querySelector(".carrier"), 6, 40);
+        add(document.querySelector(".pot"), 6);
+        document.querySelectorAll(".stream").forEach(s => add(s, 6));
+        if (pouring) add(document.querySelector(".spill"), 4);
+        return zones;
+    }
+
+    const inside = (z, x, y) => x > z.l && x < z.r && y > z.t && y < z.b;
+
+    function meltNear(zones) {
+        for (const t of targets) {
+            for (const s of t.surfaces) {
+                for (const z of zones) {
+                    const a = Math.max(0, Math.floor(z.l - t.x));
+                    const b = Math.min(s.h.length - 1, Math.ceil(z.r - t.x));
+                    for (let i = a; i <= b; i++) {
+                        const y = t.y + s.sky[i];
+                        if (y > z.t - MAX_PILE && y < z.b + 2) s.h[i] *= .88;
+                    }
+                }
+            }
+        }
+    }
+
+    /* ----- loop ----- */
+
+    function drawSurface(t, s) {
+        const { sky, h } = s, n = h.length;
+        for (let i = 0; i < n;) {
+            if (isNaN(sky[i]) || h[i] < .25) { i++; continue; }
+            let j = i;
+            while (j + 1 < n && !isNaN(sky[j + 1]) && h[j + 1] >= .25) j++;
+            ctx.beginPath();
+            ctx.moveTo(t.x + i, t.y + sky[i] + .5);
+            for (let k = i; k <= j; k++) ctx.lineTo(t.x + k + .5, t.y + sky[k] - h[k]);
+            for (let k = j; k >= i; k--) ctx.lineTo(t.x + k + .5, t.y + sky[k] + .5);
+            ctx.closePath();
+            ctx.fill();
+            i = j + 1;
+        }
+    }
+
+    const hasSnow = () => targets.some(t => t.surfaces.some(s => s.h.some(v => v > .25)));
+
+    let last = performance.now(), running = false;
+    function wake() {
+        if (running) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+    }
+
+    function frame(now) {
+        const dt = Math.min(3, (now - last) / 16.7);
+        last = now;
+
+        // switched off and everything has melted / fallen: stop the loop (saves battery)
+        if (!on && !flakes.length && !hasSnow()) {
+            ctx.clearRect(0, 0, W, H);
+            running = false;
+            return;
+        }
+
+        // feed new flakes in from the top
+        if (on && started && flakes.length < FLAKES) {
+            feed += FLAKES * dt / 90;
+            for (; feed >= 1 && flakes.length < FLAKES; feed--) flakes.push(newFlake(true));
+        }
+
+        sync();
+        const zones = hotZones();
+        meltNear(zones);
+        if (!on) {
+            // switched off: what's lying around melts away
+            for (const t of targets) for (const s of t.surfaces) for (let i = 0; i < s.h.length; i++) s.h[i] *= .95;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+
+        // piles
+        ctx.fillStyle = "#fff";
+        ctx.shadowColor = "rgba(0, 0, 0, .25)";
+        ctx.shadowBlur = 3;
+        for (const t of targets) {
+            for (const s of t.surfaces) {
+                relax(s);
+                drawSurface(t, s);
+            }
+        }
+        ctx.shadowBlur = 0;
+
+        // flakes
+        ctx.fillStyle = "rgba(255, 255, 255, .85)";
+        ctx.beginPath();
+        for (let k = 0; k < flakes.length; k++) {
+            const f = flakes[k];
+            const prevY = f.y;
+            f.phase += .02 * dt;
+            f.y += f.vy * dt;
+            f.x += Math.sin(f.phase) * f.sway * dt;
+
+            let gone = f.y > H + 5 || zones.some(z => inside(z, f.x, f.y));   // fell out / melted
+
+            for (const t of targets) {
+                if (gone) break;
+                const i = Math.round(f.x - t.x);
+                for (const s of t.surfaces) {
+                    if (i < 0 || i >= s.h.length || isNaN(s.sky[i])) continue;
+                    const surface = t.y + s.sky[i] - s.h[i];
+                    if (prevY <= surface && f.y >= surface) {
+                        land(s, i, f.r * .5);
+                        gone = true;
+                        break;
+                    }
+                }
+            }
+
+            if (gone) {
+                if (on) flakes[k] = newFlake(true);
+                else { flakes.splice(k, 1); k--; }   // switched off: no new flakes
+                continue;
+            }
+            ctx.moveTo(f.x + f.r, f.y);
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        requestAnimationFrame(frame);
+    }
+
+    return {
+        start() {
+            started = true;
+            if (on) wake();
+        },
+        // clear the snow sitting on an element's text
+        melt(el) {
+            const t = targets.find(t => t.el === el);
+            if (t) t.surfaces.forEach(s => s.h.fill(0));
+        },
+    };
+})();
+
+// start with a "?" and pour the first coffee once the page has loaded
+window.addEventListener("load", () => setTimeout(() => pickCoffee(), 400));
 </script>
 
 </body>
