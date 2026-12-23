@@ -199,6 +199,145 @@ button:active {
     }
 }
 
+/* ---------- Coffee pour ---------- */
+
+/* the cup on its saucer, where the icon used to be */
+.cupspot {
+    position: relative;
+    z-index: 4;
+    height: 108px;
+    margin-bottom: 16px;
+    pointer-events: none;
+}
+
+/* coordinate system: origin = horizontal centre, top of .cupspot */
+.scene {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+.scene > * {
+    position: absolute;
+    overflow: visible;
+}
+
+.saucer {
+    left: -78px;
+    top: 82px;
+    width: 156px;
+    height: 24px;
+    z-index: 1;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+}
+
+/* cup, pivots around the cup's left lip */
+.carrier {
+    left: -49.3px;
+    top: 0;
+    width: 119px;
+    height: 102px;
+    z-index: 3;
+    transform-origin: 10.2px 20.4px;
+}
+
+.carrier svg {
+    position: absolute;
+    overflow: visible;
+}
+
+.mug {
+    left: 0;
+    top: 0;
+    width: 119px;
+    height: 102px;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .3));
+}
+
+.pot {
+    left: -93.3px;
+    top: -48.3px;
+    width: 100px;
+    height: 100px;
+    transform-origin: 93.3px 23.3px;   /* spout tip */
+    z-index: 4;
+    opacity: 0;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .35));
+}
+
+.stream {
+    position: absolute;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #4a2914, #7a4a26 45%, #4a2914);
+    transform: scaleY(0);
+    transform-origin: top;
+    pointer-events: none;
+}
+
+/* mug -> word; placed by JS */
+.stream.out {
+    width: 7px;
+    z-index: 3;
+}
+
+/* pot -> mug */
+.stream.in {
+    left: -3px;
+    top: -25px;
+    width: 6px;
+    height: 112px;
+    z-index: 2;
+}
+
+.word {
+    position: relative;
+}
+
+.word #coffee {
+    position: relative;
+    z-index: 1;
+}
+
+.spill {
+    position: absolute;
+    inset: -6px -14px;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: 18px;
+    pointer-events: none;
+}
+
+.liquid {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-115%);
+    background:
+        radial-gradient(ellipse at 30% 20%, rgba(255, 220, 170, .18), transparent 45%),
+        linear-gradient(180deg, #6d4122 0%, #4a2914 60%, #3a1f0e 100%);
+    box-shadow: inset 0 -6px 14px rgba(0, 0, 0, .35);
+}
+
+/* drips hanging off the leading edge */
+.liquid::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 34px;
+    background:
+        radial-gradient(circle at 50% 0, #3a1f0e 9px, transparent 10px) 0 -2px / 46px 22px repeat-x,
+        radial-gradient(ellipse 6px 16px at 50% 0, #3a1f0e 98%, transparent) 17px 0 / 73px 34px repeat-x,
+        radial-gradient(ellipse 5px 11px at 50% 0, #3a1f0e 98%, transparent) 41px 0 / 59px 34px repeat-x;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: .85;
+}
+
 /* ---------- Tablets ---------- */
 
 @media (max-width: 768px) {
@@ -301,7 +440,56 @@ button:active {
 
 <div class="card">
 
-    <div class="icon">☕</div>
+    <div class="cupspot" aria-hidden="true">
+        <div class="scene">
+            <svg class="saucer" viewBox="0 0 156 24">
+                <ellipse cx="78" cy="12" rx="76" ry="10" fill="#f3e9dc"/>
+                <ellipse cx="78" cy="9" rx="50" ry="5" fill="#ddd0bf"/>
+            </svg>
+
+            <div class="stream in"></div>
+
+            <div class="carrier">
+                <!-- glass mug -->
+                <svg class="mug" viewBox="0 0 140 120">
+                    <defs>
+                        <clipPath id="mugInside">
+                            <path d="M12 24 H104 L97 96 Q95 108 83 108 H33 Q21 108 19 96 Z"/>
+                        </clipPath>
+                        <linearGradient id="brew" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#6d4122"/>
+                            <stop offset="1" stop-color="#2e180b"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M102 40 C138 34 140 94 97 86" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="8" stroke-linecap="round"/>
+                    <g clip-path="url(#mugInside)">
+                        <g id="level">
+                            <rect x="0" y="34" width="120" height="90" fill="url(#brew)"/>
+                            <ellipse cx="58" cy="34" rx="50" ry="4" fill="#c08a54"/>
+                        </g>
+                    </g>
+                    <path d="M12 24 H104 L97 96 Q95 108 83 108 H33 Q21 108 19 96 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.8)" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M24 34 L30 92" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/>
+                    <ellipse cx="58" cy="24" rx="46" ry="4" fill="none" stroke="#fff" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <!-- coffee pot for the refill -->
+            <svg class="pot" viewBox="0 0 120 120">
+                <defs>
+                    <clipPath id="potInside">
+                        <path d="M42 26 H98 L104 52 C112 70 110 106 88 112 H52 C30 106 28 70 36 52 Z"/>
+                    </clipPath>
+                </defs>
+                <path d="M40 34 C12 36 10 88 40 92" fill="none" stroke="#222" stroke-width="8" stroke-linecap="round"/>
+                <rect x="0" y="58" width="120" height="62" fill="url(#brew)" clip-path="url(#potInside)"/>
+                <path d="M42 26 H98 L104 52 C112 70 110 106 88 112 H52 C30 106 28 70 36 52 Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.8)" stroke-width="2.5"/>
+                <path d="M98 16 L114 27 L98 30 Z" fill="#222"/>
+                <rect x="38" y="14" width="64" height="13" rx="3" fill="#222"/>
+                <rect x="62" y="6" width="16" height="9" rx="3" fill="#333"/>
+            </svg>
+        </div>
+    </div>
 
     <h1>Today's Brew</h1>
 
@@ -309,9 +497,14 @@ button:active {
         The coffee fate has spoken...
     </div>
 
-    <div id="coffee">Bohnen-Bomber</div>
+    <div class="stream out"></div>
 
-    <button onclick="pickCoffee()">
+    <div class="word">
+        <div id="coffee">?</div>
+        <div class="spill"><div class="liquid"></div></div>
+    </div>
+
+    <button id="pick" onclick="pickCoffee()">
         Pick Another
     </button>
 </div>
@@ -366,19 +559,143 @@ let coffees=[
     "Zitter-Zwerg",
 ];
 
-function pickCoffee() {
-    const coffee = coffees[Math.floor(Math.random() * coffees.length)];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let pouring = false;
 
-    const el = document.getElementById("coffee");
+function randomCoffee(current) {
+    let next;
+    do {
+        next = coffees[Math.floor(Math.random() * coffees.length)];
+    } while (next === current && coffees.length > 1);
+    return next;
+}
 
+function showWithFade(el, text) {
     el.classList.remove("fade");
     void el.offsetWidth; // restart animation
-
-    el.textContent = coffee;
+    el.textContent = text;
     el.classList.add("fade");
 }
 
-pickCoffee();
+const opts = (duration, delay = 0, easing = "ease-in-out") =>
+    ({ duration, delay, easing, fill: "forwards" });
+
+const FULL = "translateY(0px)";
+const EMPTY = "translateY(78px)";
+const TIP = -118;          // pouring angle
+const LIP = [10.2, 20.4];  // pivot inside .carrier (cup's left lip)
+
+async function pickCoffee(instant = false) {
+    const el = document.getElementById("coffee");
+    const coffee = randomCoffee(el.textContent);
+
+    if (instant || reduceMotion.matches || !el.animate) {
+        showWithFade(el, coffee);
+        return;
+    }
+    if (pouring) return;
+    pouring = true;
+
+    const $ = q => document.querySelector(q);
+    const btn = $("#pick"), card = $(".card");
+    const carrier = $(".carrier"), level = $("#level");
+    const pot = $(".pot"), out = $(".stream.out"), into = $(".stream.in");
+    const liquid = $(".liquid");
+    const all = [carrier, level, pot, out, into, liquid];
+    all.forEach(n => n.getAnimations().forEach(a => a.cancel()));
+
+    btn.disabled = true;
+    el.classList.remove("fade");
+
+    // where the lip is now, and where it has to go: just above the word
+    const c = carrier.getBoundingClientRect();
+    const w = el.getBoundingClientRect();
+    const k = card.getBoundingClientRect();
+    const lipX = c.left + LIP[0], lipY = c.top + LIP[1];
+    const toX = w.left + w.width / 2, toY = w.top - 46;
+    const dx = toX - lipX, dy = toY - lipY;
+
+    Object.assign(out.style, {
+        left: `${toX - k.left - card.clientLeft - 3.5}px`,
+        top: `${toY - k.top - card.clientTop}px`,
+        height: `${w.top - toY + 24}px`,
+    });
+
+    const rest = "translate(0px, 0px) rotate(0deg)";
+    const lifted = "translate(0px, -18px) rotate(0deg)";
+    const over = `translate(${dx}px, ${dy}px) rotate(0deg)`;
+    const tipped = `translate(${dx}px, ${dy}px) rotate(${TIP}deg)`;
+
+    // 1. the mug lifts off the saucer, floats over the word and tips
+    await carrier.animate([
+        { transform: rest },
+        { transform: lifted, offset: .2 },
+        { transform: over, offset: .65 },
+        { transform: tipped }
+    ], opts(1100)).finished;
+
+    // 2. coffee leaves the mug and floods over the word
+    out.style.transformOrigin = "top";
+    out.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+        opts(180, 0, "ease-in"));
+    level.animate([{ transform: FULL }, { transform: EMPTY }],
+        opts(800, 0, "ease-in"));
+    await liquid.animate([
+        { transform: "translateY(-115%)" },
+        { transform: "translateY(0)" }
+    ], opts(600, 150, "cubic-bezier(.45,.05,.55,.95)")).finished;
+
+    // 3. swap the word while it's hidden
+    el.textContent = coffee;
+
+    // 4. stream stops, coffee drains off the word revealing the new one
+    out.style.transformOrigin = "bottom";
+    out.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }],
+        opts(250, 50, "ease-in"));
+    liquid.animate([
+        { transform: "translateY(0)", opacity: 1 },
+        { transform: "translateY(60%)", opacity: 1, offset: .6 },
+        { transform: "translateY(115%)", opacity: 0 }
+    ], opts(750, 300, "cubic-bezier(.5,0,.75,.4)"));
+
+    // 5. the empty mug floats back onto the saucer
+    await carrier.animate([
+        { transform: tipped },
+        { transform: over, offset: .3 },
+        { transform: lifted, offset: .8 },
+        { transform: rest }
+    ], opts(1100, 150)).finished;
+
+    // 6. the pot comes in and refills the mug
+    await pot.animate([
+        { opacity: 0, transform: "translate(-70px, -20px) rotate(0deg)" },
+        { opacity: 1, transform: "translate(0, 0) rotate(0deg)", offset: .55 },
+        { opacity: 1, transform: "rotate(48deg)" }
+    ], opts(800)).finished;
+
+    into.style.transformOrigin = "top";
+    await into.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+        opts(180, 0, "ease-in")).finished;
+    await level.animate([{ transform: EMPTY }, { transform: FULL }],
+        opts(1000, 0, "ease-out")).finished;
+
+    into.style.transformOrigin = "bottom";
+    into.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }],
+        opts(200, 0, "ease-in"));
+    await pot.animate([
+        { opacity: 1, transform: "rotate(48deg)" },
+        { opacity: 1, transform: "rotate(0deg)", offset: .45 },
+        { opacity: 0, transform: "translate(-70px, -20px) rotate(0deg)" }
+    ], opts(700, 80)).finished;
+
+    all.forEach(n => n.getAnimations().forEach(a => a.cancel()));
+
+    btn.disabled = false;
+    pouring = false;
+}
+
+// start with a "?" and pour the first coffee once the page has loaded
+window.addEventListener("load", () => setTimeout(() => pickCoffee(), 400));
 </script>
 
 </body>
